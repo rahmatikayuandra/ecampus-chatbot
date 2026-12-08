@@ -1,0 +1,177 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Edit Tautan | eCampus{% endblock %}
+{% block page_heading %}Edit Tautan Kampus{% endblock %}
+
+{% block content %}
+
+<div class="link-page">
+
+    <!-- HEADER -->
+    <div class="welcome-section">
+        <div>
+            <h1>Edit Tautan Kampus</h1>
+            <p>Perbarui informasi tautan kampus.</p>
+        </div>
+    </div>
+
+
+    <!-- FORM -->
+    <div class="link-form-container">
+
+        <div class="link-form-header">
+            <h3>Informasi Tautan</h3>
+            <p>Perbarui informasi dan hubungan Knowledge Base.</p>
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('link.edit_link', link_id=campus_link.id) }}"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- JUDUL -->
+            <div class="form-group">
+                <label for="title">Judul Tautan</label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ campus_link.title }}"
+                    required
+                >
+            </div>
+
+
+            <!-- KATEGORI -->
+            <div class="form-group">
+                <label for="category_id">Kategori</label>
+
+                <select id="category_id" name="category_id">
+
+                    <option value="">Pilih kategori</option>
+
+                    {% for category in categories %}
+
+                        <option
+                            value="{{ category.id }}"
+                            {% if campus_link.category_id == category.id %}selected{% endif %}
+                        >
+                            {{ category.name }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <!-- URL -->
+            <div class="form-group">
+                <label for="url">URL Tautan</label>
+
+                <input
+                    type="url"
+                    id="url"
+                    name="url"
+                    value="{{ campus_link.url }}"
+                    required
+                >
+
+                <p class="form-hint">
+                    Pastikan URL masih aktif dan dapat diakses.
+                </p>
+            </div>
+
+
+            <!-- DESKRIPSI -->
+            <div class="form-group">
+                <label for="description">Deskripsi</label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="4"
+                >{{ campus_link.description or '' }}</textarea>
+            </div>
+
+
+            <!-- KNOWLEDGE BASE -->
+            <div class="form-group">
+
+                <label>Hubungkan dengan Knowledge Base</label>
+
+                <p class="form-hint">
+                    Pilih informasi yang berkaitan dengan tautan ini.
+                    Pilihan yang sudah tersimpan akan otomatis dicentang.
+                </p>
+
+                <div class="knowledge-checkbox-list">
+
+                    {% for item in knowledge_items %}
+
+                        <label class="knowledge-checkbox-item">
+
+                            <input
+                                type="checkbox"
+                                name="knowledge_ids"
+                                value="{{ item.id }}"
+                                {% if item.id|string in selected_knowledge_ids %}
+                                    checked
+                                {% endif %}
+                            >
+
+                            <span>
+                                <strong>{{ item.title }}</strong>
+
+                                <small>
+                                    {{ item.category_name or "Tanpa kategori" }}
+                                </small>
+                            </span>
+
+                        </label>
+
+                    {% else %}
+
+                        <p class="empty-table">
+                            Belum ada Knowledge Base yang disetujui.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- ACTION -->
+            <div class="form-actions">
+
+                <a
+                    href="{{ url_for('link.links') }}"
+                    class="btn-secondary"
+                >
+                    Batal
+                </a>
+
+                <button type="submit" class="btn-primary">
+                    Simpan Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

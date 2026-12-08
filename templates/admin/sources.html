@@ -1,0 +1,274 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Sumber Informasi | eCampus{% endblock %}
+{% block page_heading %}Sumber Informasi{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h1>Sumber Informasi</h1>
+        <p>Kelola dokumen dan tautan yang menjadi referensi chatbot eCampus.</p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for type, message in messages %}
+        <div class="category-message {{ type }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+
+
+<!-- FORM TAMBAH SUMBER -->
+<div class="category-panel source-panel">
+
+    <div class="category-panel-header">
+        <div>
+            <h3>Tambah Sumber Informasi</h3>
+            <p>Masukkan dokumen atau tautan informasi resmi kampus.</p>
+        </div>
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('source.add_source') }}"
+        class="source-form"
+        enctype="multipart/form-data"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div class="source-form-grid">
+
+            <div class="form-group">
+                <label for="title">Judul Sumber</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    maxlength="255"
+                    placeholder="Contoh: Kalender Akademik 2026"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="description">Deskripsi</label>
+                <input
+                    type="text"
+                    id="description"
+                    name="description"
+                    placeholder="Deskripsi singkat sumber informasi"
+                >
+            </div>
+
+            <div class="form-group source-type-group">
+                <label for="source_type">Jenis Sumber</label>
+                <select id="source_type" name="source_type" required>
+                    <option value="file">Dokumen</option>
+                    <option value="url">URL / Tautan</option>
+                </select>
+            </div>
+
+            <div class="form-group source-input-group" id="fileField">
+                <label for="source_file">Pilih Dokumen</label>
+                <input
+                    type="file"
+                    id="source_file"
+                    name="source_file"
+                    accept=".pdf,.docx,.txt"
+                >
+                <small>Format PDF, DOCX, atau TXT. Maksimal 10 MB.</small>
+            </div>
+
+            <div class="form-group source-input-group" id="urlField" hidden>
+                <label for="source_url">Alamat URL</label>
+                <input
+                    type="url"
+                    id="source_url"
+                    name="source_url"
+                    placeholder="https://"
+                >
+                <small>Masukkan tautan informasi publik kampus.</small>
+            </div>
+
+        </div>
+
+        <div class="source-form-actions">
+            <button type="submit" class="primary-button">
+                Tambah Sumber
+            </button>
+        </div>
+
+    </form>
+</div>
+
+
+<!-- DAFTAR SUMBER INFORMASI -->
+<div class="category-panel">
+
+    <div class="category-panel-header">
+        <div>
+            <h3>Daftar Sumber Informasi</h3>
+            <p>Seluruh dokumen dan tautan yang telah ditambahkan.</p>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="category-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Judul Sumber</th>
+                    <th>Jenis</th>
+                    <th>Lokasi Sumber</th>
+                    <th>Status</th>
+                    <th>Tanggal Ditambahkan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in sources %}
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ item.title }}</strong>
+
+                        {% if item.description %}
+                            <br>
+                            <small>{{ item.description }}</small>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ item.source_type|upper }}</td>
+
+                    <td>
+                        {% if item.source_url %}
+                            <a href="{{ item.source_url }}"
+                            target="_blank"
+                            rel="noopener noreferrer">
+                                Lihat URL
+                            </a>
+                        {% elif item.file_path %}
+                            Dokumen tersimpan
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status-badge {{ item.status }}">
+                            {{ item.status|replace('_', ' ')|title }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ item.created_at.strftime('%d-%m-%Y') if item.created_at else '-' }}
+                    </td>
+
+                <td>
+                    <div class="source-actions">
+
+                        <a
+                            href="{{ url_for('source.source_detail', source_id=item.id) }}"
+                            class="source-action-button detail"
+                        >
+                            Detail
+                        </a>
+
+                        {% if item.status == 'archived' %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('source.restore_source', source_id=item.id) }}"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button type="submit" class="source-action-button restore">
+                                    Pulihkan
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('source.archive_source', source_id=item.id) }}"
+                                onsubmit="return confirm('Yakin ingin mengarsipkan sumber ini?')"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}"
+                                >
+
+                                <button type="submit" class="source-action-button archive">
+                                    Arsipkan
+                                </button>
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+                </td>
+
+
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-row">
+                        Belum ada sumber informasi.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+
+<script>
+    const sourceType = document.getElementById("source_type");
+    const fileField = document.getElementById("fileField");
+    const urlField = document.getElementById("urlField");
+
+    const fileInput = document.getElementById("source_file");
+    const urlInput = document.getElementById("source_url");
+
+    function updateSourceFields() {
+        const isUrl = sourceType.value === "url";
+
+        fileField.hidden = isUrl;
+        urlField.hidden = !isUrl;
+
+        fileInput.required = !isUrl;
+        urlInput.required = isUrl;
+
+        fileInput.disabled = isUrl;
+        urlInput.disabled = !isUrl;
+    }
+
+    sourceType.addEventListener("change", updateSourceFields);
+    updateSourceFields();
+</script>
+
+{% endblock %}

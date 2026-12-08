@@ -1,0 +1,204 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Edit Informasi - eCampus{% endblock %}
+
+{% block page_heading %}Edit Informasi{% endblock %}
+
+{% block content %}
+
+<div class="knowledge-page">
+
+    <div class="knowledge-header">
+        <div>
+            <h3>Edit Informasi</h3>
+            <p>Perbarui informasi yang tersimpan di Knowledge Base.</p>
+        </div>
+
+        <a
+            href="{{ url_for('knowledge.knowledge_detail', knowledge_id=item.id) }}"
+            class="knowledge-back-button"
+        >
+            Kembali
+        </a>
+    </div>
+
+
+    <div class="knowledge-panel">
+
+        <div class="knowledge-panel-header">
+            <h3>Form Edit Informasi</h3>
+            <p>Periksa kembali isi informasi sebelum menyimpan perubahan.</p>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('knowledge.edit_knowledge', knowledge_id=item.id) }}"
+            class="knowledge-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <div class="form-group">
+                <label for="title">Judul Informasi <span>*</span></label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    maxlength="255"
+                    value="{{ item.title }}"
+                    required
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="category_id">Kategori</label>
+
+                <select id="category_id" name="category_id">
+
+                    <option value="">Pilih kategori</option>
+
+                    {% for category in categories %}
+                    <option
+                        value="{{ category.id }}"
+                        {% if item.category_id == category.id %}selected{% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="content">Isi Informasi <span>*</span></label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="10"
+                    required
+                >{{ item.content }}</textarea>
+            </div>
+
+
+            <div class="form-group">
+                <label for="keywords">Kata Kunci</label>
+
+                <input
+                    type="text"
+                    id="keywords"
+                    name="keywords"
+                    value="{{ item.keywords or '' }}"
+                >
+            </div>
+
+
+            <div class="knowledge-form-divider"></div>
+
+
+            <div class="knowledge-form-section">
+                <h4>Referensi Sumber Informasi</h4>
+                <p>Pilih sumber dokumen yang telah disetujui, jika ada.</p>
+            </div>
+
+
+            <div class="form-group">
+                <label for="source_id">Sumber Dokumen</label>
+
+                <select id="source_id" name="source_id">
+
+                    <option value="">Tidak menggunakan sumber dokumen</option>
+
+                    {% for source in sources %}
+                    <option
+                        value="{{ source.id }}"
+                        {% if reference and reference.source_id == source.id %}selected{% endif %}
+                    >
+                        {{ source.title }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="page_number">Nomor Halaman</label>
+
+                <input
+                    type="number"
+                    id="page_number"
+                    name="page_number"
+                    min="1"
+                    value="{{ reference.page_number if reference and reference.page_number else '' }}"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="section_name">Nama Bagian / Subbab</label>
+
+                <input
+                    type="text"
+                    id="section_name"
+                    name="section_name"
+                    maxlength="255"
+                    value="{{ reference.section_name if reference else '' }}"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="notes">Catatan Referensi</label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                >{{ reference.notes if reference and reference.notes else '' }}</textarea>
+            </div>
+
+
+            <div class="knowledge-draft-notice">
+                <strong>Perhatian: Status akan kembali menjadi Draft</strong>
+
+                <p>
+                    Setelah perubahan disimpan, informasi harus
+                    diverifikasi dan disetujui kembali sebelum
+                    dapat digunakan oleh chatbot.
+                </p>
+            </div>
+
+
+            <div class="knowledge-form-actions">
+
+                <a
+                    href="{{ url_for('knowledge.knowledge_detail', knowledge_id=item.id) }}"
+                    class="knowledge-cancel-button"
+                >
+                    Batal
+                </a>
+
+                <button type="submit" class="knowledge-submit-button">
+                    Simpan Perubahan
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

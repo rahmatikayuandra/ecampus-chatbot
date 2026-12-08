@@ -1,0 +1,96 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard | Chatbot eCampus{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+    <div class="welcome-section">
+        <div>
+            <h1>Selamat datang, {{ session.get("admin_username") }}!</h1>
+            <p>Berikut ringkasan informasi dan aktivitas chatbot eCampus.</p>
+        </div>
+
+        <div class="date-label">
+            Panel Administrator
+        </div>
+    </div>
+
+
+    <!-- STATISTIK -->
+    <div class="section-title">
+        <h3>Ringkasan Sistem</h3>
+        <p>Informasi terkini dari database</p>
+    </div>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <span class="stat-label">Knowledge Base</span>
+            <strong class="stat-number">
+                {{ stats.knowledge }}
+            </strong>
+            <span class="stat-description">Informasi disetujui</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Sumber Informasi</span>
+            <strong class="stat-number">
+                {{ stats.sources }}
+            </strong>
+            <span class="stat-description">Dokumen dan tautan</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Percakapan</span>
+            <strong class="stat-number">
+                {{ stats.conversations }}
+            </strong>
+            <span class="stat-description">Total percakapan tersimpan</span>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-label">Belum Terjawab</span>
+            <strong class="stat-number">
+                {{ stats.unanswered }}
+            </strong>
+            <span class="stat-description">Pertanyaan berstatus baru</span>
+        </div>
+
+    </div>
+
+
+    <!-- INFORMASI SISTEM -->
+    <div class="section-title activity-heading">
+        <h3>Informasi Sistem</h3>
+        <p>Status awal pengembangan aplikasi</p>
+    </div>
+
+    <div class="information-panel">
+
+        <div class="information-row">
+            <span>Status Backend</span>
+            <span class="status-indicator">
+                <span class="status-dot"></span>
+                Aktif
+            </span>
+        </div>
+
+        <div class="information-row">
+            <span>Koneksi Database</span>
+            <span class="status-indicator">
+                <span class="status-dot"></span>
+                Terhubung
+            </span>
+        </div>
+
+        <div class="information-row">
+            <span>Metode Pengelolaan Informasi</span>
+            <strong>Knowledge Base</strong>
+        </div>
+
+    </div>
+
+{% endblock %}

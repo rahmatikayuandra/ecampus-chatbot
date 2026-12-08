@@ -1,0 +1,147 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Tautan Kampus | eCampus{% endblock %}
+{% block page_heading %}Tautan Kampus{% endblock %}
+
+{% block content %}
+
+<div class="link-page">
+
+    <!-- HEADER HALAMAN -->
+    <div class="welcome-section">
+        <div>
+            <h1>Manajemen Tautan Kampus</h1>
+            <p>
+                Kelola tautan informasi resmi yang dapat ditampilkan
+                oleh chatbot eCampus.
+            </p>
+        </div>
+
+        <a href="{{ url_for('link.add_link') }}" class="btn-primary">
+            + Tambah Tautan
+        </a>
+    </div>
+
+
+    <!-- DAFTAR TAUTAN -->
+    <div class="link-table-container">
+
+        <div class="link-table-header">
+            <div>
+                <h3>Daftar Tautan</h3>
+                <p>
+                    Seluruh tautan informasi kampus yang terdaftar.
+                </p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Judul Tautan</th>
+                        <th>Kategori</th>
+                        <th>Knowledge Base</th>
+                        <th>URL</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in links %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            <strong>{{ item.title }}</strong>
+
+                            <div class="table-description">
+                                {{ item.description or '-' }}
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ item.category_name or '-' }}
+                        </td>
+
+                        <td>
+                            <span class="link-count">
+                                {{ item.knowledge_count }} informasi
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{{ item.url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="link-url"
+                            >
+                                Buka tautan ↗
+                            </a>
+                        </td>
+
+                        <td>
+                            <div class="link-actions">
+
+                                <a
+                                    href="{{ url_for('link.edit_link', link_id=item.id) }}"
+                                    class="btn-edit"
+                                >
+                                    Edit
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('link.delete_link', link_id=item.id) }}"
+                                    onsubmit="return confirm('Yakin ingin menghapus tautan ini?')"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="btn-delete"
+                                    >
+                                        Hapus
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="link-empty">
+                            <strong>Belum ada tautan kampus.</strong>
+                            <p>
+                                Klik tombol Tambah Tautan untuk mulai
+                                menambahkan informasi.
+                            </p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

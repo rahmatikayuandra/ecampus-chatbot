@@ -1,0 +1,125 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Knowledge Base - eCampus{% endblock %}
+
+{% block page_heading %}Knowledge Base{% endblock %}
+
+{% block content %}
+
+<div class="knowledge-page">
+
+    <!-- HEADER -->
+    <div class="knowledge-header">
+
+        <div>
+            <h3>Knowledge Base</h3>
+            <p>
+                Kelola kumpulan informasi yang akan digunakan
+                oleh chatbot eCampus.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('knowledge.add_knowledge') }}"
+            class="knowledge-add-button"
+        >
+            + Tambah Informasi
+        </a>
+
+    </div>
+
+
+    <!-- TABEL KNOWLEDGE BASE -->
+    <div class="knowledge-panel">
+
+        <div class="knowledge-panel-header">
+            <div>
+                <h3>Daftar Informasi</h3>
+                <p>Seluruh informasi yang tersimpan di sistem.</p>
+            </div>
+        </div>
+
+        <div class="knowledge-table-wrapper">
+
+            <table class="knowledge-table">
+
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Judul Informasi</th>
+                        <th>Kategori</th>
+                        <th>Kata Kunci</th>
+                        <th>Status</th>
+                        <th>Tanggal Dibuat</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in knowledge_items %}
+
+                    <tr>
+                        <td>{{ loop.index }}</td>
+
+                        <td>
+                            <a
+                                href="{{ url_for('knowledge.knowledge_detail', knowledge_id=item.id) }}"
+                                class="knowledge-title-link"
+                            >
+                                {{ item.title }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {{ item.category_name or "Tanpa kategori" }}
+                        </td>
+
+                        <td>
+                            {{ item.keywords or "-" }}
+                        </td>
+
+                        <td>
+                            {% if item.status == "draft" %}
+                                <span class="knowledge-status draft">
+                                    Draft
+                                </span>
+
+                            {% elif item.status == "approved" %}
+                                <span class="knowledge-status approved">
+                                    Disetujui
+                                </span>
+
+                            {% elif item.status == "archived" %}
+                                <span class="knowledge-status archived">
+                                    Diarsipkan
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ item.created_at.strftime("%d-%m-%Y") if item.created_at else "-" }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="knowledge-empty">
+                            Belum ada informasi di Knowledge Base.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

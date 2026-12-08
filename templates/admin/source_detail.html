@@ -1,0 +1,447 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Detail Sumber Informasi | eCampus{% endblock %}
+{% block page_heading %}Detail Sumber Informasi{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h1>Detail Sumber Informasi</h1>
+        <p>Informasi lengkap mengenai sumber referensi chatbot.</p>
+    </div>
+
+    <a href="{{ url_for('source.sources') }}" class="source-back-button">
+        Kembali
+    </a>
+</div>
+
+
+<!-- ===================================== -->
+<!-- DETAIL SUMBER INFORMASI -->
+<!-- ===================================== -->
+
+<div class="category-panel source-detail-panel">
+
+    <div class="category-panel-header">
+        <div>
+            <h3>{{ item.title }}</h3>
+            <p>Informasi dan status sumber informasi.</p>
+        </div>
+
+        <span class="status-badge {{ item.status }}">
+            {{ item.status|replace('_', ' ')|title }}
+        </span>
+    </div>
+
+    <div class="source-detail-content">
+
+        <div class="source-detail-item">
+            <label>Judul Sumber</label>
+            <p>{{ item.title }}</p>
+        </div>
+
+        <div class="source-detail-item">
+            <label>Jenis Sumber</label>
+            <p>{{ item.source_type|upper }}</p>
+        </div>
+
+        <div class="source-detail-item full">
+            <label>Deskripsi</label>
+            <p>{{ item.description or 'Tidak ada deskripsi.' }}</p>
+        </div>
+
+        <div class="source-detail-item full">
+            <label>Lokasi Sumber</label>
+
+            {% if item.source_url %}
+                <p>
+                    <a
+                        href="{{ item.source_url }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {{ item.source_url }}
+                    </a>
+                </p>
+
+            {% elif item.file_path %}
+                <p>{{ item.file_path.split('/')[-1] }}</p>
+
+            {% else %}
+                <p>-</p>
+            {% endif %}
+        </div>
+
+        <div class="source-detail-item">
+            <label>Status Sumber</label>
+            <p>
+                {{ item.status|replace('_', ' ')|title }}
+            </p>
+        </div>
+
+        <div class="source-detail-item">
+            <label>Tanggal Ditambahkan</label>
+            <p>
+                {{ item.created_at.strftime('%d-%m-%Y %H:%M') if item.created_at else '-' }}
+            </p>
+        </div>
+
+        <div class="source-detail-item">
+            <label>Terakhir Diperbarui</label>
+            <p>
+                {{ item.updated_at.strftime('%d-%m-%Y %H:%M') if item.updated_at else '-' }}
+            </p>
+        </div>
+
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- HASIL PEMROSESAN DOKUMEN -->
+    <!-- ===================================== -->
+
+    <div class="source-processing-section">
+
+        <div class="source-processing-header">
+            <div>
+                <h3>Hasil Pemrosesan Dokumen</h3>
+                <p>Informasi mengenai proses ekstraksi teks dokumen.</p>
+            </div>
+
+            {% if processing_result %}
+
+                <span class="status-badge {{ processing_result.status }}">
+                    {{ processing_result.status|replace('_', ' ')|title }}
+                </span>
+
+            {% else %}
+
+                <span class="status-badge waiting">
+                    Belum Diproses
+                </span>
+
+            {% endif %}
+        </div>
+
+        {% if processing_result %}
+
+            <div class="source-processing-info">
+
+                <div class="source-detail-item">
+                    <label>Status Pemrosesan</label>
+                    <p>
+                        {{ processing_result.status|replace('_', ' ')|title }}
+                    </p>
+                </div>
+
+                <div class="source-detail-item">
+                    <label>Tanggal Pemrosesan</label>
+                    <p>
+                        {{ processing_result.processed_at.strftime('%d-%m-%Y %H:%M') if processing_result.processed_at else '-' }}
+                    </p>
+                </div>
+
+            </div>
+
+            {% if processing_result.processing_error %}
+
+                <div class="source-processing-error">
+                    <strong>Pesan Pemrosesan</strong>
+                    <p>{{ processing_result.processing_error }}</p>
+                </div>
+
+            {% endif %}
+
+            {% if processing_result.extracted_text %}
+
+                <div class="source-extracted-result">
+
+                    <h4>Teks Hasil Ekstraksi</h4>
+
+                    <pre class="extracted-text">{{ processing_result.extracted_text }}</pre>
+
+                </div>
+
+            {% else %}
+
+                <p class="source-empty-result">
+                    Belum ada teks yang berhasil diekstrak dari dokumen ini.
+                </p>
+
+            {% endif %}
+
+        {% else %}
+
+            <p class="source-empty-result">
+                Dokumen ini belum pernah diproses.
+                Klik tombol Ekstrak Teks untuk memulai.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ===================================== -->
+    <!-- HASIL ANALISIS GEMINI -->
+    <!-- ===================================== -->
+
+    {% if analysis_data %}
+
+        <div class="analysis-section">
+
+            <div class="source-processing-header">
+                <div>
+                    <h3>Hasil Analisis Gemini</h3>
+                    <p>
+                        Ringkasan dan kandidat informasi yang dihasilkan
+                        dari analisis dokumen.
+                    </p>
+                </div>
+
+                <span class="status-badge success">
+                    Analisis Selesai
+                </span>
+            </div>
+
+
+            <!-- RINGKASAN DOKUMEN -->
+
+            <div class="analysis-summary">
+
+                <h3>Ringkasan Dokumen</h3>
+
+                <p>
+                    {{ analysis_data.summary or 'Tidak tersedia ringkasan.' }}
+                </p>
+
+            </div>
+
+
+            <!-- DAFTAR KANDIDAT -->
+
+            <h3>Kandidat Knowledge Base</h3>
+
+            {% if analysis_data.candidates %}
+
+                {% for candidate in analysis_data.candidates %}
+
+                    <article class="analysis-card">
+
+                        <div>
+                            <h4>
+                                {{ loop.index }}. {{ candidate.title }}
+                            </h4>
+
+                            <p>{{ candidate.content }}</p>
+                        </div>
+
+                        <div class="analysis-candidate-info">
+
+                            <p>
+                                <strong>Kata Kunci:</strong>
+                                {{ candidate.keywords|join(', ') }}
+                            </p>
+
+                            <p>
+                                <strong>Kategori yang Disarankan:</strong>
+                                {{ candidate.suggested_category or 'Belum ditentukan' }}
+                            </p>
+
+                            <p>
+                                <strong>Bagian Dokumen:</strong>
+                                {{ candidate.section_name or 'Tidak disebutkan' }}
+                            </p>
+
+                        </div>
+
+                        <form
+                            action="{{ url_for(
+                                'source.create_knowledge_from_analysis',
+                                source_id=item.id
+                            ) }}"
+                            method="POST"
+                            onsubmit="return confirm('Simpan kandidat ini sebagai Draft Knowledge Base?')"
+                        >
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}"
+                            >
+
+                            <input
+                                type="hidden"
+                                name="candidate_index"
+                                value="{{ loop.index0 }}"
+                            >
+
+                            <button
+                                type="submit"
+                                class="btn-primary"
+                            >
+                                Simpan sebagai Draft
+                            </button>
+
+                        </form>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="source-empty-result">
+                    Gemini tidak menemukan kandidat informasi
+                    yang layak dijadikan Knowledge Base.
+                </p>
+
+            {% endif %}
+
+            <div class="analysis-note">
+                <p>
+                    <strong>Catatan:</strong>
+                    Hasil analisis Gemini merupakan kandidat informasi.
+                    Admin wajib memeriksa kebenaran dan kelengkapan
+                    informasi sebelum menyetujuinya.
+                </p>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- ===================================== -->
+    <!-- TOMBOL TINDAKAN -->
+    <!-- ===================================== -->
+
+    <div class="source-detail-footer">
+
+        <a
+            href="{{ url_for('source.sources') }}"
+            class="source-back-button"
+        >
+            Kembali ke Daftar Sumber
+        </a>
+
+        <div class="source-detail-actions">
+
+
+            <!-- TOMBOL EKSTRAK TEKS -->
+
+            {% if item.source_type != 'url'
+                and item.status not in ['archived', 'approved'] %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('source.extract_source', source_id=item.id) }}"
+                    onsubmit="return confirm('Ekstrak teks dari dokumen ini sekarang?')"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="source-extract-button"
+                    >
+                        Ekstrak Teks
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- TOMBOL SETUJUI DAN TOLAK -->
+
+            {% if item.status == 'waiting_verification' %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('source.approve_source', source_id=item.id) }}"
+                    onsubmit="return confirm('Apakah kamu yakin ingin menyetujui dokumen ini?')"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="source-approve-button"
+                    >
+                        Setujui Dokumen
+                    </button>
+
+                </form>
+
+
+                <form
+                    method="POST"
+                    action="{{ url_for('source.reject_source', source_id=item.id) }}"
+                    onsubmit="return confirm('Apakah kamu yakin ingin menolak dokumen ini?')"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="source-reject-button"
+                    >
+                        Tolak Dokumen
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+
+            <!-- TOMBOL ANALISIS GEMINI -->
+
+            {% if item.status == 'approved'
+                and processing_result
+                and processing_result.extracted_text %}
+
+                <form
+                    action="{{ url_for('source.analyze_source', source_id=item.id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Analisis dokumen ini menggunakan Gemini?')"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                    >
+                        Analisis dengan Gemini
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

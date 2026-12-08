@@ -1,0 +1,207 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Detail Knowledge Base - eCampus{% endblock %}
+
+{% block page_heading %}Detail Knowledge Base{% endblock %}
+
+{% block content %}
+
+<div class="knowledge-page">
+
+    <div class="knowledge-header">
+        <div>
+            <h3>Detail Informasi</h3>
+            <p>Periksa isi dan status informasi Knowledge Base.</p>
+        </div>
+
+        <a
+            href="{{ url_for('knowledge.knowledge_list') }}"
+            class="knowledge-back-button"
+        >
+            Kembali
+        </a>
+    </div>
+
+
+    <div class="knowledge-panel knowledge-detail-panel">
+
+        <div class="knowledge-detail-heading">
+            <div>
+                <span class="knowledge-detail-label">JUDUL INFORMASI</span>
+                <h3>{{ item.title }}</h3>
+            </div>
+
+            {% if item.status == "draft" %}
+                <span class="knowledge-status draft">Draft</span>
+            {% elif item.status == "approved" %}
+                <span class="knowledge-status approved">Disetujui</span>
+            {% else %}
+                <span class="knowledge-status archived">Diarsipkan</span>
+            {% endif %}
+        </div>
+
+
+        <div class="knowledge-detail-grid">
+
+            <div class="knowledge-detail-item">
+                <span>Kategori</span>
+                <strong>{{ item.category_name or "Tanpa kategori" }}</strong>
+            </div>
+
+            <div class="knowledge-detail-item">
+                <span>Kata Kunci</span>
+                <strong>{{ item.keywords or "-" }}</strong>
+            </div>
+
+            <div class="knowledge-detail-item">
+                <span>Tanggal Dibuat</span>
+                <strong>
+                    {{ item.created_at.strftime("%d-%m-%Y %H:%M") if item.created_at else "-" }}
+                </strong>
+            </div>
+
+            <div class="knowledge-detail-item">
+                <span>Terakhir Diperbarui</span>
+                <strong>
+                    {{ item.updated_at.strftime("%d-%m-%Y %H:%M") if item.updated_at else "-" }}
+                </strong>
+            </div>
+
+            <div class="knowledge-detail-item">
+                <span>Tanggal Verifikasi</span>
+                <strong>
+                    {{ item.verified_at.strftime("%d-%m-%Y %H:%M") if item.verified_at else "Belum diverifikasi" }}
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="knowledge-content-section">
+            <h4>Isi Informasi</h4>
+
+            <div class="knowledge-content-box">{{ item.content }}</div>
+        </div>
+
+
+        <div class="knowledge-content-section">
+            <h4>Referensi Sumber Informasi</h4>
+
+            {% if references %}
+
+                {% for reference in references %}
+
+                    <div class="knowledge-reference-box">
+
+                        <strong>{{ reference.source_title }}</strong>
+
+                        <p>
+                            Halaman:
+                            {{ reference.page_number or "-" }}
+                        </p>
+
+                        <p>
+                            Bagian:
+                            {{ reference.section_name or "-" }}
+                        </p>
+
+                        <p>
+                            Catatan:
+                            {{ reference.notes or "-" }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="knowledge-no-reference">
+                    Tidak ada referensi sumber dokumen.
+                </p>
+
+            {% endif %}
+        </div>
+
+
+        <div class="knowledge-detail-actions">
+
+            {% if item.status != "archived" %}
+
+                <a
+                    href="{{ url_for('knowledge.edit_knowledge', knowledge_id=item.id) }}"
+                    class="knowledge-edit-button"
+                >
+                    Edit Informasi
+                </a>
+
+            {% endif %}
+
+
+            {% if item.status == "draft" %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('knowledge.approve_knowledge', knowledge_id=item.id) }}"
+                    onsubmit="return confirm('Apakah kamu yakin ingin menyetujui informasi ini?');"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="knowledge-submit-button">
+                        Setujui Informasi
+                    </button>
+                </form>
+
+            {% endif %}
+
+
+            {% if item.status != "archived" %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('knowledge.archive_knowledge', knowledge_id=item.id) }}"
+                    onsubmit="return confirm('Apakah kamu yakin ingin mengarsipkan informasi ini?');"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="knowledge-archive-button">
+                        Arsipkan
+                    </button>
+                </form>
+
+            {% else %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for('knowledge.restore_knowledge', knowledge_id=item.id) }}"
+                    onsubmit="return confirm('Pulihkan informasi ini sebagai draft?');"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button type="submit" class="knowledge-restore-button">
+                        Pulihkan sebagai Draft
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

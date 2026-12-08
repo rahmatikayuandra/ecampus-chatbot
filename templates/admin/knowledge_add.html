@@ -1,0 +1,243 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Tambah Informasi - eCampus{% endblock %}
+
+{% block page_heading %}Tambah Informasi{% endblock %}
+
+{% block content %}
+
+<div class="knowledge-page">
+
+    <div class="knowledge-header">
+
+        <div>
+            <h3>Tambah Informasi</h3>
+            <p>
+                Masukkan informasi yang nantinya akan digunakan
+                sebagai pengetahuan chatbot.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('knowledge.knowledge_list') }}"
+            class="knowledge-back-button"
+        >
+            Kembali
+        </a>
+
+    </div>
+
+
+    <div class="knowledge-panel">
+
+        <div class="knowledge-panel-header">
+            <div>
+                <h3>Form Informasi</h3>
+                <p>Lengkapi data informasi berikut.</p>
+            </div>
+        </div>
+
+
+        <form
+            method="POST"
+            action="{{ url_for('knowledge.add_knowledge') }}"
+            class="knowledge-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+
+            <!-- JUDUL -->
+            <div class="form-group">
+                <label for="title">
+                    Judul Informasi <span>*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Contoh: Informasi Beasiswa KIP Kuliah"
+                    maxlength="255"
+                    required
+                >
+            </div>
+
+
+            <!-- KATEGORI -->
+            <div class="form-group">
+                <label for="category_id">
+                    Kategori
+                </label>
+
+                <select id="category_id" name="category_id">
+
+                    <option value="">Pilih kategori</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <!-- ISI INFORMASI -->
+            <div class="form-group">
+                <label for="content">
+                    Isi Informasi <span>*</span>
+                </label>
+
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="10"
+                    placeholder="Tuliskan informasi secara lengkap dan jelas..."
+                    required
+                ></textarea>
+
+                <small>
+                    Isi informasi harus jelas, akurat, dan sesuai
+                    dengan sumber informasi yang digunakan.
+                </small>
+            </div>
+
+
+            <!-- KEYWORDS -->
+            <div class="form-group">
+                <label for="keywords">
+                    Kata Kunci
+                </label>
+
+                <input
+                    type="text"
+                    id="keywords"
+                    name="keywords"
+                    placeholder="Contoh: beasiswa, KIP Kuliah, bantuan pendidikan"
+                >
+
+                <small>
+                    Pisahkan setiap kata kunci dengan tanda koma.
+                </small>
+            </div>
+
+
+            <div class="knowledge-form-divider"></div>
+
+
+            <!-- SUMBER INFORMASI -->
+            <div class="knowledge-form-section">
+                <h4>Referensi Sumber Informasi</h4>
+
+                <p>
+                    Bagian ini opsional. Pilih sumber jika informasi
+                    diambil dari dokumen yang telah disetujui.
+                </p>
+            </div>
+
+
+            <div class="form-group">
+                <label for="source_id">
+                    Sumber Dokumen
+                </label>
+
+                <select id="source_id" name="source_id">
+
+                    <option value="">Tidak menggunakan sumber dokumen</option>
+
+                    {% for source in sources %}
+                    <option value="{{ source.id }}">
+                        {{ source.title }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="page_number">
+                    Nomor Halaman
+                </label>
+
+                <input
+                    type="number"
+                    id="page_number"
+                    name="page_number"
+                    min="1"
+                    placeholder="Contoh: 5"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="section_name">
+                    Nama Bagian / Subbab
+                </label>
+
+                <input
+                    type="text"
+                    id="section_name"
+                    name="section_name"
+                    maxlength="255"
+                    placeholder="Contoh: Persyaratan Pendaftaran"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="notes">
+                    Catatan Referensi
+                </label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    placeholder="Catatan tambahan mengenai sumber informasi..."
+                ></textarea>
+            </div>
+
+
+            <!-- STATUS -->
+            <div class="knowledge-draft-notice">
+                <strong>Status awal: Draft</strong>
+
+                <p>
+                    Informasi yang ditambahkan belum dapat digunakan
+                    oleh chatbot sampai admin melakukan verifikasi
+                    dan menyetujuinya.
+                </p>
+            </div>
+
+
+            <!-- BUTTON -->
+            <div class="knowledge-form-actions">
+
+                <a
+                    href="{{ url_for('knowledge.knowledge_list') }}"
+                    class="knowledge-cancel-button"
+                >
+                    Batal
+                </a>
+
+                <button type="submit" class="knowledge-submit-button">
+                    Simpan Informasi
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

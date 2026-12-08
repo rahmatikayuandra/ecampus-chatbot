@@ -1,0 +1,349 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Evaluasi Chatbot | eCampus{% endblock %}
+{% block page_heading %}Evaluasi Chatbot{% endblock %}
+
+{% block content %}
+
+<div class="evaluation-page">
+
+    <div class="welcome-section">
+        <div>
+            <h1>Evaluasi Chatbot</h1>
+            <p>
+                Pantau pertanyaan pengguna dan evaluasi kualitas
+                jawaban chatbot eCampus.
+            </p>
+        </div>
+    </div>
+
+    <!-- STATISTIK -->
+    <div class="evaluation-stats">
+
+        <div class="evaluation-stat-card">
+            <span class="evaluation-stat-label">Total Pertanyaan</span>
+            <strong>{{ total_questions }}</strong>
+            <span class="evaluation-stat-description">
+                Pertanyaan dari pengguna
+            </span>
+        </div>
+
+        <div class="evaluation-stat-card">
+            <span class="evaluation-stat-label">Feedback Membantu</span>
+            <strong class="stat-success">{{ helpful_count }}</strong>
+            <span class="evaluation-stat-description">
+                Jawaban dinilai membantu
+            </span>
+        </div>
+
+        <div class="evaluation-stat-card">
+            <span class="evaluation-stat-label">Feedback Tidak Membantu</span>
+            <strong class="stat-danger">{{ not_helpful_count }}</strong>
+            <span class="evaluation-stat-description">
+                Jawaban perlu diperhatikan
+            </span>
+        </div>
+
+        <div class="evaluation-stat-card">
+            <span class="evaluation-stat-label">Belum Diselesaikan</span>
+            <strong>{{ unanswered_count }}</strong>
+            <span class="evaluation-stat-description">
+                Pertanyaan yang perlu ditinjau
+            </span>
+        </div>
+
+    </div>
+
+
+    <!-- PERTANYAAN BELUM TERJAWAB -->
+    <div class="evaluation-panel">
+
+        <div class="evaluation-panel-header">
+            <div>
+                <h2>Pertanyaan Belum Terjawab</h2>
+                <p>
+                    Tinjau pertanyaan yang belum dapat dijawab
+                    berdasarkan Knowledge Base.
+                </p>
+            </div>
+
+            <span class="evaluation-count">
+                {{ unanswered_questions|length }} data
+            </span>
+        </div>
+
+        {% if unanswered_questions %}
+
+            <div class="evaluation-table-wrapper">
+
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Pertanyaan</th>
+                            <th>Jumlah Muncul</th>
+                            <th>Status</th>
+                            <th>Catatan Admin</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for question in unanswered_questions %}
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="question-cell">
+                                {{ question.question }}
+                                <small>
+                                    Dicatat:
+                                    {{ question.created_at }}
+                                </small>
+                            </td>
+
+                            <td>
+                                {{ question.occurrence_count }} kali
+                            </td>
+
+                            <td>
+                                <span class="evaluation-status status-{{ question.status }}">
+                                    {% if question.status == 'new' %}
+                                        Baru
+                                    {% elif question.status == 'reviewed' %}
+                                        Ditinjau
+                                    {% elif question.status == 'resolved' %}
+                                        Selesai
+                                    {% else %}
+                                        {{ question.status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ question.admin_notes or '-' }}
+                            </td>
+
+                            <td>
+                                <button
+                                    type="button"
+                                    class="evaluation-edit-button"
+                                    data-question-id="{{ question.id }}"
+                                    onclick="toggleEvaluationForm(this)"
+                                >
+                                    Tinjau
+                                </button>
+                            </td>
+
+                        </tr>
+
+                        <tr
+                            id="evaluation-form-{{ question.id }}"
+                            class="evaluation-form-row"
+                            style="display: none;"
+                        >
+                            <td colspan="6">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'evaluation.update_unanswered_question',
+                                        question_id=question.id
+                                    ) }}"
+                                    class="evaluation-form"
+                                >
+
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <div class="evaluation-form-field">
+                                        <label>Status Pertanyaan</label>
+
+                                        <select name="status" required>
+                                            <option
+                                                value="new"
+                                                {% if question.status == 'new' %}selected{% endif %}
+                                            >
+                                                Baru
+                                            </option>
+
+                                            <option
+                                                value="reviewed"
+                                                {% if question.status == 'reviewed' %}selected{% endif %}
+                                            >
+                                                Ditinjau
+                                            </option>
+
+                                            <option
+                                                value="resolved"
+                                                {% if question.status == 'resolved' %}selected{% endif %}
+                                            >
+                                                Selesai
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="evaluation-form-field">
+                                        <label>Catatan Admin</label>
+
+                                        <textarea
+                                            name="admin_notes"
+                                            rows="3"
+                                            maxlength="5000"
+                                            placeholder="Tuliskan catatan atau tindak lanjut..."
+                                        >{{ question.admin_notes or '' }}</textarea>
+                                    </div>
+
+                                    <div class="evaluation-form-actions">
+                                        <button
+                                            type="submit"
+                                            class="evaluation-save-button"
+                                        >
+                                            Simpan Perubahan
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="evaluation-cancel-button"
+                                            data-question-id="{{ question.id }}"
+                                            onclick="toggleEvaluationForm(this)"
+                                        >
+                                            Batal
+                                        </button>
+                                    </div>
+
+                                </form>
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="evaluation-empty">
+                <span>✓</span>
+                <h3>Belum Ada Pertanyaan</h3>
+                <p>
+                    Belum ada pertanyaan yang tercatat sebagai
+                    pertanyaan belum terjawab.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- FEEDBACK PENGGUNA -->
+    <div class="evaluation-panel">
+
+        <div class="evaluation-panel-header">
+            <div>
+                <h2>Feedback Pengguna</h2>
+                <p>
+                    Lihat penilaian pengguna terhadap jawaban chatbot.
+                </p>
+            </div>
+
+            <span class="evaluation-count">
+                {{ feedback_data|length }} data
+            </span>
+        </div>
+
+        {% if feedback_data %}
+
+            <div class="evaluation-table-wrapper">
+
+                <table class="evaluation-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Pertanyaan / Pesan Chatbot</th>
+                            <th>Penilaian</th>
+                            <th>Komentar</th>
+                            <th>Tanggal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for feedback in feedback_data %}
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="question-cell">
+                                {{ feedback.message_text }}
+                            </td>
+
+                            <td>
+                                {% if feedback.rating == 'helpful' %}
+                                    <span class="feedback-label feedback-helpful">
+                                        Membantu
+                                    </span>
+                                {% else %}
+                                    <span class="feedback-label feedback-not-helpful">
+                                        Tidak Membantu
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ feedback.comment or '-' }}
+                            </td>
+
+                            <td>
+                                {{ feedback.created_at }}
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="evaluation-empty">
+                <span>☆</span>
+                <h3>Belum Ada Feedback</h3>
+                <p>
+                    Penilaian dari pengguna akan ditampilkan di sini.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+function toggleEvaluationForm(button) {
+    const questionId = button.dataset.questionId;
+
+    const formRow = document.getElementById(
+        "evaluation-form-" + questionId
+    );
+
+    if (!formRow) {
+        return;
+    }
+
+    formRow.style.display =
+        formRow.style.display === "none"
+            ? "table-row"
+            : "none";
+}
+</script>
+
+{% endblock %}

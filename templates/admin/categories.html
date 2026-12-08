@@ -1,0 +1,225 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Manajemen Kategori | eCampus{% endblock %}
+
+{% block page_heading %}Manajemen Kategori{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h1>Kategori Informasi</h1>
+        <p>Kelola kategori yang digunakan untuk mengelompokkan informasi chatbot.</p>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for type, message in messages %}
+        <div class="category-message {{ type }}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endwith %}
+
+
+<div class="category-panel">
+
+    <div class="category-panel-header">
+        <div>
+            <h3>Daftar Kategori</h3>
+            <p>Kelola kategori informasi eCampus.</p>
+        </div>
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('category.add_category') }}"
+        class="category-form"
+    >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">Nama Kategori</label>
+            <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Contoh: Informasi Akademik"
+                maxlength="100"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="description">Deskripsi</label>
+            <input
+                type="text"
+                id="description"
+                name="description"
+                placeholder="Deskripsi singkat kategori"
+            >
+        </div>
+
+        <button type="submit" class="primary-button">
+            + Tambah Kategori
+        </button>
+    </form>
+
+    <div class="table-wrapper">
+        <table class="category-table">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Kategori</th>
+                    <th>Deskripsi</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in categories %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ item.name }}</strong>
+                    </td>
+
+                    <td>{{ item.description or '-' }}</td>
+
+                    <td>
+                        {% if item.is_active %}
+                            <span class="category-status active">
+                                Aktif
+                            </span>
+                        {% else %}
+                            <span class="category-status archived">
+                                Diarsipkan
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if item.is_active %}
+
+                        <button
+                            type="button"
+                            class="text-button"
+                            data-edit-url="{{ url_for('category.edit_category', category_id=item.id) }}"
+                            data-name="{{ item.name }}"
+                            data-description="{{ item.description or '' }}"
+                            onclick="editCategory(this)"
+                        >
+                            Edit
+                        </button>
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('category.archive_category', category_id=item.id) }}"
+                            class="inline-form"
+                            onsubmit="return confirm('Arsipkan kategori ini?')"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="text-button danger">
+                                Arsipkan
+                            </button>
+                        </form>
+
+                        {% else %}
+
+                        <form
+                            method="POST"
+                            action="{{ url_for('category.restore_category', category_id=item.id) }}"
+                            class="inline-form"
+                        >
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="text-button">
+                                Aktifkan kembali
+                            </button>
+                        </form>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-row">
+                        Belum ada kategori.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<!-- FORM EDIT -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+
+        <h3>Edit Kategori</h3>
+        <p>Perbarui nama atau deskripsi kategori.</p>
+
+        <form id="editForm" method="POST">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="editName">Nama Kategori</label>
+                <input
+                    type="text"
+                    id="editName"
+                    name="name"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="editDescription">Deskripsi</label>
+                <input
+                    type="text"
+                    id="editDescription"
+                    name="description"
+                >
+            </div>
+
+            <div class="modal-actions">
+                <button
+                    type="button"
+                    class="secondary-button"
+                    onclick="closeModal()"
+                >
+                    Batal
+                </button>
+
+                <button type="submit" class="primary-button">
+                    Simpan Perubahan
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    function editCategory(button) {
+        document.getElementById("editForm").action = button.dataset.editUrl;
+
+        document.getElementById("editName").value = button.dataset.name;
+        document.getElementById("editDescription").value = button.dataset.description;
+
+        document.getElementById("editModal").style.display = "flex";
+    }
+
+    function closeModal() {
+        document.getElementById("editModal").style.display = "none";
+    }
+</script>
+
+{% endblock %}
